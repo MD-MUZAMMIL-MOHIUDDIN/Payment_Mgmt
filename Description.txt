@@ -1,0 +1,7 @@
+System: Organization Payment Management
+🎯 Core Objective
+
+To onboard vendors, manage financial modules (Payroll, Travel, Purchase Orders), and process payments in bulk — bank-wise — through a smooth, step-by-step process.
+
+🧩 Overall Process Flow
+🏦 Step 1: Manage Organization Banks
