@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Payment Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .container-fluid {
+            max-width: 1400px;
+        }
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 0;
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        .nav-tabs {
+            background: #f8f9fa;
+            padding: 15px 15px 0 15px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .nav-tabs .nav-link {
+            color: #495057;
+            border: none;
+            padding: 12px 20px;
+            margin-right: 5px;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s;
+        }
+        .nav-tabs .nav-link:hover {
+            background: #e9ecef;
+        }
+        .nav-tabs .nav-link.active {
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+        }
+        .content-area {
+            padding: 30px;
+        }
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .table {
+            margin: 0;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            padding: 10px 15px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .bank-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+        .bank-card h4 {
+            margin: 0 0 20px 0;
+            font-weight: 700;
+        }
+        .payment-group {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+        .payment-group h5 {
+            color: #667eea;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #667eea;
+        }
+        .stats-card h3 {
+            color: #667eea;
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .stats-card p {
+            margin: 5px 0 0 0;
+            color: #6c757d;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .payment-group, .payment-group * {
+                visibility: visible;
+            }
+            .payment-group {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .btn {
+                display: none !important;
+            }
+        }
+        .vendor-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+        .vendor-card .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .vendor-card .info-row:last-child {
+            border-bottom: none;
+        }
+        .vendor-card .info-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        .vendor-card .info-value {
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-card">
+            <div class="header">
+                <h1><i class="fas fa-money-check-alt"></i> Organization Payment Management</h1>
+                <p>Comprehensive Vendor & Payment Processing System</p>
+            </div>
+
+            <ul class="nav nav-tabs" id="mainTabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-tab="dashboard" href="#"><i class="fas fa-home"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="banks" href="#"><i class="fas fa-university"></i> Banks</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="projects" href="#"><i class="fas fa-project-diagram"></i> Projects</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="vendors" href="#"><i class="fas fa-users"></i> Vendors</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="payroll" href="#"><i class="fas fa-wallet"></i> Payroll</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="travel" href="#"><i class="fas fa-plane"></i> Travel</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="purchase" href="#"><i class="fas fa-shopping-cart"></i> Purchase Orders</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="payment" href="#"><i class="fas fa-credit-card"></i> Payment Processing</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="bankwise" href="#"><i class="fas fa-list-alt"></i> Bank-wise Payments</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-tab="verify" href="#"><i class="fas fa-search"></i> Vendor Verify</a>
+                </li>
+            </ul>
+
+            <div class="content-area">
+                <!-- Dashboard Tab -->
+                <div id="dashboard" class="tab-content active">
+                    <h2 class="mb-4">Dashboard Overview</h2>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <h3 id="totalBanks">0</h3>
+                                <p>Organization Banks</p>
+                            <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="savePayroll()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Travel Modal -->
+    <div class="modal fade" id="travelModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="travelModalTitle">Add Travel</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="travelId">
+                    <div class="mb-3">
+                        <label class="form-label">Employee Name</label>
+                        <input type="text" class="form-control" id="travelEmployee" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Project</label>
+                        <select class="form-select" id="travelProject"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Travel Date</label>
+                        <input type="date" class="form-control" id="travelDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" class="form-control" id="travelAmount" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bills (Optional)</label>
+                        <input type="text" class="form-control" id="travelBills" placeholder="Bill reference">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="savePayroll()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Travel Modal -->
+    <div class="modal fade" id="travelModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="travelModalTitle">Add Travel</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="travelId">
+                    <div class="mb-3">
+                        <label class="form-label">Employee Name</label>
+                        <input type="text" class="form-control" id="travelEmployee" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Project</label>
+                        <select class="form-select" id="travelProject"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Travel Date</label>
+                        <input type="date" class="form-control" id="travelDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" class="form-control" id="travelAmount" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bills (Optional)</label>
+                        <input type="text" class="form-control" id="travelBills" placeholder="Bill reference">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTravel()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div><div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTravel()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Order Modal -->
+    <div class="modal fade" id="purchaseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="purchaseModalTitle">Add Purchase Order</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="purchaseId">
+                    <div class="mb-3">
+                        <label class="form-label">Vendor</label>
+                        <select class="form-select" id="purchaseVendor"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Project</label>
+                        <select class="form-select" id="purchaseProject"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">PO Number</label>
+                        <input type="text" class="form-control" id="purchasePONo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Amount</label>
+                        <input type="number" class="form-control" id="purchaseAmount" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="savePurchase()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data Storage
+        let data = {
+            banks: [],
+            projects: [],
+            vendors: [],
+            payroll: [],
+            travel: [],
+            purchase: [],
+            paymentProcessing: [],
+            bankwisePayments: []
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('paymentManagementData');
+            if (saved) {
+                // Clear existing data and load fresh demo data
+                localStorage.removeItem('paymentManagementData');
+            }
+            
+            // Always initialize with comprehensive sample data (5 rows per tab)
+            data.banks = [
+                {id: 1, name: 'State Bank of India', branch: 'Main Branch', accountNo: '1234567890', ifsc: 'SBIN0001234', remarks: 'Primary Account'},
+                {id: 2, name: 'HDFC Bank', branch: 'Corporate Branch', accountNo: '9876543210', ifsc: 'HDFC0005678', remarks: 'Secondary Account'},
+                {id: 3, name: 'ICICI Bank', branch: 'Business Park', accountNo: '5555666677', ifsc: 'ICIC0009012', remarks: 'Project Specific'},
+                {id: 4, name: 'Axis Bank', branch: 'Central Office', accountNo: '3344556677', ifsc: 'UTIB0001122', remarks: 'Operations Account'},
+                {id: 5, name: 'Punjab National Bank', branch: 'Downtown Branch', accountNo: '8899001122', ifsc: 'PUNB0003344', remarks: 'Reserve Account'}
+            ];
+            
+            data.projects = [
+                {id: 1, name: 'Rural Development Project', donor: 'World Bank', code: 'RDP001', bankId: 1},
+                {id: 2, name: 'Education Initiative', donor: 'UNESCO', code: 'EDU002', bankId: 2},
+                {id: 3, name: 'Healthcare Outreach', donor: 'WHO', code: 'HCO003', bankId: 1},
+                {id: 4, name: 'Clean Water Project', donor: 'UNICEF', code: 'CWP004', bankId: 3},
+                {id: 5, name: 'Women Empowerment Program', donor: 'UN Women', code: 'WEP005', bankId: 4}
+            ];
+            
+            data.vendors = [
+                {id: 1, name: 'ABC Consultants', category: 'Consultant', bankName: 'HDFC Bank', accountNo: '9876543210', ifsc: 'HDFC0001234', pan: 'ABCDE1234F', gst: '22ABCDE1234F1Z5'},
+                {id: 2, name: 'Green Farms Co-op', category: 'Farmer', bankName: 'SBI', accountNo: '1122334455', ifsc: 'SBIN0002345', pan: 'FGHIJ5678K', gst: '36FGHIJ5678K1Z9'},
+                {id: 3, name: 'Tech Solutions Pvt Ltd', category: 'Business Entity', bankName: 'ICICI Bank', accountNo: '6677889900', ifsc: 'ICIC0003456', pan: 'KLMNO9012P', gst: '27KLMNO9012P1Z8'},
+                {id: 4, name: 'Office Supplies Inc', category: 'Supplier', bankName: 'Axis Bank', accountNo: '2233445566', ifsc: 'UTIB0004567', pan: 'QRSTU3456V', gst: '29QRSTU3456V1Z1'},
+                {id: 5, name: 'Transport Services', category: 'Service Provider', bankName: 'Punjab National Bank', accountNo: '7788990011', ifsc: 'PUNB0005678', pan: 'WXYZA7890B', gst: '24WXYZA7890B1Z3'}
+            ];
+            
+            data.payroll = [
+                {id: 1, employee: 'Rajesh Kumar', projectId: 1, amount: 45000, month: '2025-10', status: 'Pending'},
+                {id: 2, employee: 'Priya Sharma', projectId: 2, amount: 52000, month: '2025-10', status: 'Pending'},
+                {id: 3, employee: 'Amit Patel', projectId: 3, amount: 48000, month: '2025-10', status: 'Pending'},
+                {id: 4, employee: 'Sneha Reddy', projectId: 1, amount: 55000, month: '2025-10', status: 'Pending'},
+                {id: 5, employee: 'Vikram Singh', projectId: 4, amount: 50000, month: '2025-10', status: 'Pending'}
+            ];
+            
+            data.travel = [
+                {id: 1, employee: 'Rajesh Kumar', projectId: 1, date: '2025-10-15', amount: 8500, bills: 'BILL-2025-001', status: 'Pending'},
+                {id: 2, employee: 'Priya Sharma', projectId: 2, date: '2025-10-18', amount: 12000, bills: 'BILL-2025-002', status: 'Pending'},
+                {id: 3, employee: 'Amit Patel', projectId: 3, date: '2025-10-20', amount: 6500, bills: 'BILL-2025-003', status: 'Pending'},
+                {id: 4, employee: 'Sneha Reddy', projectId: 1, date: '2025-10-22', amount: 9800, bills: 'BILL-2025-005', status: 'Pending'},
+                {id: 5, employee: 'Vikram Singh', projectId: 4, date: '2025-10-25', amount: 15000, bills: 'BILL-2025-004', status: 'Pending'}
+            ];
+            
+            data.purchase = [
+                {id: 1, vendorId: 1, projectId: 1, poNo: 'PO-2025-001', amount: 125000, status: 'Pending'},
+                {id: 2, vendorId: 3, projectId: 2, poNo: 'PO-2025-002', amount: 85000, status: 'Pending'},
+                {id: 3, vendorId: 4, projectId: 3, poNo: 'PO-2025-003', amount: 45000, status: 'Pending'},
+                {id: 4, vendorId: 2, projectId: 1, poNo: 'PO-2025-004', amount: 67000, status: 'Pending'},
+                {id: 5, vendorId: 5, projectId: 4, poNo: 'PO-2025-005', amount: 95000, status: 'Pending'}
+            ];
+            
+            // Demo data for Payment Processing (5 entries ready to dispatch)
+            data.paymentProcessing = [
+                {id: 101, type: 'Payroll', name: 'Karan Mehta', projectId: 5, amount: 47000, orgBankId: 4, paymentRef: 'CHK-001', paymentDate: '2025-10-28', sourceId: 101, sourceType: 'payroll'},
+                {id: 102, type: 'Travel', name: 'Anjali Desai', projectId: 2, amount: 7500, orgBankId: 2, paymentRef: 'CHK-002', paymentDate: '2025-10-28', sourceId: 102, sourceType: 'travel'},
+                {id: 103, type: 'Purchase Order', name: 'Tech Solutions Pvt Ltd', projectId: 3, amount: 156000, orgBankId: 1, paymentRef: 'CHK-003', paymentDate: '2025-10-29', sourceId: 103, sourceType: 'purchase'},
+                {id: 104, type: 'Payroll', name: 'Rohan Gupta', projectId: 1, amount: 53000, orgBankId: 1, paymentRef: 'CHK-004', paymentDate: '2025-10-29', sourceId: 104, sourceType: 'payroll'},
+                {id: 105, type: 'Purchase Order', name: 'Office Supplies Inc', projectId: 5, amount: 38000, orgBankId: 4, paymentRef: 'CHK-005', paymentDate: '2025-10-30', sourceId: 105, sourceType: 'purchase'}
+            ];
+            
+            // Demo data for Bank-wise Payments (5 entries already dispatched)
+            data.bankwisePayments = [
+                {id: 201, type: 'Payroll', name: 'Meera Joshi', projectId: 1, amount: 49000, orgBankId: 1, paymentRef: 'CHK-101', paymentDate: '2025-10-25', batchId: 1001, dispatchedAt: '2025-10-25T10:00:00'},
+                {id: 202, type: 'Travel', name: 'Suresh Naik', projectId: 1, amount: 11200, orgBankId: 1, paymentRef: 'CHK-102', paymentDate: '2025-10-25', batchId: 1001, dispatchedAt: '2025-10-25T10:00:00'},
+                {id: 203, type: 'Purchase Order', name: 'ABC Consultants', projectId: 2, amount: 89000, orgBankId: 2, paymentRef: 'CHK-103', paymentDate: '2025-10-26', batchId: 1002, dispatchedAt: '2025-10-26T11:30:00'},
+                {id: 204, type: 'Payroll', name: 'Divya Iyer', projectId: 3, amount: 51000, orgBankId: 1, paymentRef: 'CHK-104', paymentDate: '2025-10-26', batchId: 1002, dispatchedAt: '2025-10-26T11:30:00'},
+                {id: 205, type: 'Travel', name: 'Arun Kumar', projectId: 4, amount: 13500, orgBankId: 3, paymentRef: 'CHK-105', paymentDate: '2025-10-27', batchId: 1003, dispatchedAt: '2025-10-27T14:15:00'}
+            ];
+            
+            saveData();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('paymentManagementData', JSON.stringify(data));
+            updateDashboard();
+        }
+
+        // Tab Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tab = this.getAttribute('data-tab');
+                
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+                
+                this.classList.add('active');
+                document.getElementById(tab).style.display = 'block';
+                
+                // Refresh the tab content
+                switch(tab) {
+                    case 'dashboard': updateDashboard(); break;
+                    case 'banks': renderBanks(); break;
+                    case 'projects': renderProjects(); break;
+                    case 'vendors': renderVendors(); break;
+                    case 'payroll': renderPayroll(); break;
+                    case 'travel': renderTravel(); break;
+                    case 'purchase': renderPurchase(); break;
+                    case 'payment': renderPaymentProcessing(); break;
+                    case 'bankwise': renderBankwisePayments(); break;
+                }
+            });
+        });
+
+        // Dashboard Functions
+        function updateDashboard() {
+            const totalBanksEl = document.getElementById('totalBanks');
+            const totalProjectsEl = document.getElementById('totalProjects');
+            const totalVendorsEl = document.getElementById('totalVendors');
+            const pendingPaymentsEl = document.getElementById('pendingPayments');
+            
+            if (totalBanksEl) totalBanksEl.textContent = data.banks.length;
+            if (totalProjectsEl) totalProjectsEl.textContent = data.projects.length;
+            if (totalVendorsEl) totalVendorsEl.textContent = data.vendors.length;
+            
+            const pending = data.payroll.filter(p => p.status === 'Pending').length + 
+                          data.travel.filter(t => t.status === 'Pending').length + 
+                          data.purchase.filter(p => p.status === 'Pending').length;
+            if (pendingPaymentsEl) pendingPaymentsEl.textContent = pending;
+        }
+
+        // Bank Functions
+        function renderBanks() {
+            const tbody = document.getElementById('banksTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = data.banks.map(bank => `
+                <tr>
+                    <td>${bank.name}</td>
+                    <td>${bank.branch}</td>
+                    <td>${bank.accountNo}</td>
+                    <td>${bank.ifsc}</td>
+                    <td>${bank.remarks || '-'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editBank(${bank.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteBank(${bank.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showAddBankModal() {
+            document.getElementById('bankModalTitle').textContent = 'Add Bank';
+            document.getElementById('bankId').value = '';
+            document.getElementById('bankName').value = '';
+            document.getElementById('bankBranch').value = '';
+            document.getElementById('bankAccountNo').value = '';
+            document.getElementById('bankIFSC').value = '';
+            document.getElementById('bankRemarks').value = '';
+            new bootstrap.Modal(document.getElementById('bankModal')).show();
+        }
+
+        function editBank(id) {
+            const bank = data.banks.find(b => b.id === id);
+            document.getElementById('bankModalTitle').textContent = 'Edit Bank';
+            document.getElementById('bankId').value = bank.id;
+            document.getElementById('bankName').value = bank.name;
+            document.getElementById('bankBranch').value = bank.branch;
+            document.getElementById('bankAccountNo').value = bank.accountNo;
+            document.getElementById('bankIFSC').value = bank.ifsc;
+            document.getElementById('bankRemarks').value = bank.remarks || '';
+            new bootstrap.Modal(document.getElementById('bankModal')).show();
+        }
+
+        function saveBank() {
+            const id = document.getElementById('bankId').value;
+            const bank = {
+                id: id ? parseInt(id) : Date.now(),
+                name: document.getElementById('bankName').value,
+                branch: document.getElementById('bankBranch').value,
+                accountNo: document.getElementById('bankAccountNo').value,
+                ifsc: document.getElementById('bankIFSC').value,
+                remarks: document.getElementById('bankRemarks').value
+            };
+
+            if (id) {
+                const index = data.banks.findIndex(b => b.id === parseInt(id));
+                data.banks[index] = bank;
+            } else {
+                data.banks.push(bank);
+            }
+
+            saveData();
+            renderBanks();
+            bootstrap.Modal.getInstance(document.getElementById('bankModal')).hide();
+        }
+
+        function deleteBank(id) {
+            if (confirm('Are you sure you want to delete this bank?')) {
+                data.banks = data.banks.filter(b => b.id !== id);
+                saveData();
+                renderBanks();
+            }
+        }
+
+        // Project Functions
+        function renderProjects() {
+            const tbody = document.getElementById('projectsTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = data.projects.map(project => {
+                const bank = data.banks.find(b => b.id === project.bankId);
+                return `
+                    <tr>
+                        <td>${project.name}</td>
+                        <td>${project.donor}</td>
+                        <td>${project.code}</td>
+                        <td>${bank ? bank.name : '<span class="text-danger">Not Mapped</span>'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="showMapBankModal(${project.id})">
+                                <i class="fas fa-link"></i> Map Bank
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editProject(${project.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteProject(${project.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function showAddProjectModal() {
+            document.getElementById('projectModalTitle').textContent = 'Add Project';
+            document.getElementById('projectId').value = '';
+            document.getElementById('projectName').value = '';
+            document.getElementById('projectDonor').value = '';
+            document.getElementById('projectCode').value = '';
+            new bootstrap.Modal(document.getElementById('projectModal')).show();
+        }
+
+        function editProject(id) {
+            const project = data.projects.find(p => p.id === id);
+            document.getElementById('projectModalTitle').textContent = 'Edit Project';
+            document.getElementById('projectId').value = project.id;
+            document.getElementById('projectName').value = project.name;
+            document.getElementById('projectDonor').value = project.donor;
+            document.getElementById('projectCode').value = project.code;
+            new bootstrap.Modal(document.getElementById('projectModal')).show();
+        }
+
+        function saveProject() {
+            const id = document.getElementById('projectId').value;
+            const project = {
+                id: id ? parseInt(id) : Date.now(),
+                name: document.getElementById('projectName').value,
+                donor: document.getElementById('projectDonor').value,
+                code: document.getElementById('projectCode').value,
+                bankId: id ? data.projects.find(p => p.id === parseInt(id)).bankId : null
+            };
+
+            if (id) {
+                const index = data.projects.findIndex(p => p.id === parseInt(id));
+                data.projects[index] = project;
+            } else {
+                data.projects.push(project);
+            }
+
+            saveData();
+            renderProjects();
+            bootstrap.Modal.getInstance(document.getElementById('projectModal')).hide();
+        }
+
+        function deleteProject(id) {
+            if (confirm('Are you sure you want to delete this project?')) {
+                data.projects = data.projects.filter(p => p.id !== id);
+                saveData();
+                renderProjects();
+            }
+        }
+
+        function showMapBankModal(projectId) {
+            document.getElementById('mapProjectId').value = projectId;
+            const select = document.getElementById('mapBankSelect');
+            select.innerHTML = '<option value="">Select Bank</option>' + 
+                data.banks.map(bank => `<option value="${bank.id}">${bank.name} - ${bank.accountNo}</option>`).join('');
+            
+            const project = data.projects.find(p => p.id === projectId);
+            if (project.bankId) {
+                select.value = project.bankId;
+            }
+            
+            new bootstrap.Modal(document.getElementById('mapBankModal')).show();
+        }
+
+        function saveMapBank() {
+            const projectId = parseInt(document.getElementById('mapProjectId').value);
+            const bankId = parseInt(document.getElementById('mapBankSelect').value);
+            
+            const project = data.projects.find(p => p.id === projectId);
+            project.bankId = bankId;
+            
+            saveData();
+            renderProjects();
+            bootstrap.Modal.getInstance(document.getElementById('mapBankModal')).hide();
+        }
+
+        // Vendor Functions
+        function renderVendors() {
+            const tbody = document.getElementById('vendorsTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = data.vendors.map(vendor => `
+                <tr>
+                    <td>${vendor.name}</td>
+                    <td><span class="badge bg-info">${vendor.category}</span></td>
+                    <td>${vendor.bankName}</td>
+                    <td>${vendor.accountNo}</td>
+                    <td>${vendor.ifsc}</td>
+                    <td>${vendor.pan}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editVendor(${vendor.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteVendor(${vendor.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showAddVendorModal() {
+            document.getElementById('vendorModalTitle').textContent = 'Add Vendor';
+            document.getElementById('vendorId').value = '';
+            document.getElementById('vendorName').value = '';
+            document.getElementById('vendorCategory').value = 'Consultant';
+            document.getElementById('vendorBankName').value = '';
+            document.getElementById('vendorAccountNo').value = '';
+            document.getElementById('vendorIFSC').value = '';
+            document.getElementById('vendorPAN').value = '';
+            document.getElementById('vendorGST').value = '';
+            new bootstrap.Modal(document.getElementById('vendorModal')).show();
+        }
+
+        function editVendor(id) {
+            const vendor = data.vendors.find(v => v.id === id);
+            document.getElementById('vendorModalTitle').textContent = 'Edit Vendor';
+            document.getElementById('vendorId').value = vendor.id;
+            document.getElementById('vendorName').value = vendor.name;
+            document.getElementById('vendorCategory').value = vendor.category;
+            document.getElementById('vendorBankName').value = vendor.bankName;
+            document.getElementById('vendorAccountNo').value = vendor.accountNo;
+            document.getElementById('vendorIFSC').value = vendor.ifsc;
+            document.getElementById('vendorPAN').value = vendor.pan;
+            document.getElementById('vendorGST').value = vendor.gst || '';
+            new bootstrap.Modal(document.getElementById('vendorModal')).show();
+        }
+
+        function saveVendor() {
+            const id = document.getElementById('vendorId').value;
+            const vendor = {
+                id: id ? parseInt(id) : Date.now(),
+                name: document.getElementById('vendorName').value,
+                category: document.getElementById('vendorCategory').value,
+                bankName: document.getElementById('vendorBankName').value,
+                accountNo: document.getElementById('vendorAccountNo').value,
+                ifsc: document.getElementById('vendorIFSC').value,
+                pan: document.getElementById('vendorPAN').value,
+                gst: document.getElementById('vendorGST').value
+            };
+
+            if (id) {
+                const index = data.vendors.findIndex(v => v.id === parseInt(id));
+                data.vendors[index] = vendor;
+            } else {
+                data.vendors.push(vendor);
+            }
+
+            saveData();
+            renderVendors();
+            bootstrap.Modal.getInstance(document.getElementById('vendorModal')).hide();
+        }
+
+        function deleteVendor(id) {
+            if (confirm('Are you sure you want to delete this vendor?')) {
+                data.vendors = data.vendors.filter(v => v.id !== id);
+                saveData();
+                renderVendors();
+            }
+        }
+
+        // Payroll Functions
+        function renderPayroll() {
+            const tbody = document.getElementById('payrollTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = data.payroll.map(payroll => {
+                const project = data.projects.find(p => p.id === payroll.projectId);
+                return `
+                    <tr>
+                        <td>${payroll.employee}</td>
+                        <td>${project ? project.name : '-'}</td>
+                        <td>₹${payroll.amount.toLocaleString()}</td>
+                        <td>${payroll.month}</td>
+                        <td><span class="badge ${payroll.status === 'Pending' ? 'bg-warning' : 'bg-success'}">${payroll.status}</span></td>
+                        <td>
+                            ${payroll.status === 'Pending' ? `
+                                <button class="btn btn-sm btn-success" onclick="processPayroll(${payroll.id})">
+                                    <i class="fas fa-arrow-right"></i> Process
+                                </button>
+                                <button class="btn btn-sm btn-warning" onclick="editPayroll(${payroll.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-sm btn-danger" onclick="deletePayroll(${payroll.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function showAddPayrollModal() {
+            document.getElementById('payrollModalTitle').textContent = 'Add Payroll';
+            document.getElementById('payrollId').value = '';
+            document.getElementById('payrollEmployee').value = '';
+            document.getElementById('payrollAmount').value = '';
+            document.getElementById('payrollMonth').value = '';
+            
+            const select = document.getElementById('payrollProject');
+            select.innerHTML = '<option value="">Select Project</option>' + 
+                data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            
+            new bootstrap.Modal(document.getElementById('payrollModal')).show();
+        }
+
+        function editPayroll(id) {
+            const payroll = data.payroll.find(p => p.id === id);
+            document.getElementById('payrollModalTitle').textContent = 'Edit Payroll';
+            document.getElementById('payrollId').value = payroll.id;
+            document.getElementById('payrollEmployee').value = payroll.employee;
+            document.getElementById('payrollAmount').value = payroll.amount;
+            document.getElementById('payrollMonth').value = payroll.month;
+            
+            const select = document.getElementById('payrollProject');
+            select.innerHTML = '<option value="">Select Project</option>' + 
+                data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            select.value = payroll.projectId;
+            
+            new bootstrap.Modal(document.getElementById('payrollModal')).show();
+        }
+
+        function savePayroll() {
+            const id = document.getElementById('payrollId').value;
+            const payroll = {
+                id: id ? parseInt(id) : Date.now(),
+                employee: document.getElementById('payrollEmployee').value,
+                projectId: parseInt(document.getElementById('payrollProject').value),
+                amount: parseFloat(document.getElementById('payrollAmount').value),
+                month: document.getElementById('payrollMonth').value,
+                status: 'Pending'
+            };
+
+            if (id) {
+                const index = data.payroll.findIndex(p => p.id === parseInt(id));
+                data.payroll[index] = payroll;
+            } else {
+                data.payroll.push(payroll);
+            }
+
+            saveData();
+            renderPayroll();
+            bootstrap.Modal.getInstance(document.getElementById('payrollModal')).hide();
+        }
+
+        function processPayroll(id) {
+            const payroll = data.payroll.find(p => p.id === id);
+            const project = data.projects.find(p => p.id === payroll.projectId);
+            
+            data.paymentProcessing.push({
+                id: Date.now(),
+                type: 'Payroll',
+                name: payroll.employee,
+                projectId: payroll.projectId,
+                amount: payroll.amount,
+                orgBankId: project.bankId,
+                paymentRef: '',
+                paymentDate: '',
+                sourceId: id,
+                sourceType: 'payroll'
+            });
+            
+            data.payroll = data.payroll.filter(p => p.id !== id);
+            saveData();
+            renderPayroll();
+            alert('Moved to Payment Processing');
+        }
+
+        function deletePayroll(id) {
+            if (confirm('Are you sure you want to delete this payroll entry?')) {
+                data.payroll = data.payroll.filter(p => p.id !== id);
+                saveData();
+                renderPayroll();
+            }
+        }
+
+        // Travel Functions
+        function renderTravel() {
+            const tbody = document.getElementById('travelTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = data.travel.map(travel => {
+                const project = data.projects.find(p => p.id === travel.projectId);
+                return `
+                    <tr>
+                        <td>${travel.employee}</td>
+                        <td>${project ? project.name : '-'}</td>
+                        <td>${travel.date}</td>
+                        <td>₹${travel.amount.toLocaleString()}</td>
+                        <td>${travel.bills || '-'}</td>
+                        <td><span class="badge ${travel.status === 'Pending' ? 'bg-warning' : 'bg-success'}">${travel.status}</span></td>
+                        <td>
+                            ${travel.status === 'Pending' ? `
+                                <button class="btn btn-sm btn-success" onclick="processTravel(${travel.id})">
+                                    <i class="fas fa-arrow-right"></i> Process
+                                </button>
+                                <button class="btn btn-sm btn-warning" onclick="editTravel(${travel.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-sm btn-danger" onclick="deleteTravel(${travel.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function showAddTravelModal() {
+            document.getElementById('travelModalTitle').textContent = 'Add Travel';
+            document.getElementById('travelId').value = '';
+            document.getElementById('travelEmployee').value = '';
+            document.getElementById('travelDate').value = '';
+            document.getElementById('travelAmount').value = '';
+            document.getElementById('travelBills').value = '';
+            
+            const select = document.getElementById('travelProject');
+            select.innerHTML = '<option value="">Select Project</option>' + 
+                data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            
+            new bootstrap.Modal(document.getElementById('travelModal')).show();
+        }
+
+        function editTravel(id) {
+            const travel = data.travel.find(t => t.id === id);
+            document.getElementById('travelModalTitle').textContent = 'Edit Travel';
+            document.getElementById('travelId').value = travel.id;
+            document.getElementById('travelEmployee').value = travel.employee;
+            document.getElementById('travelDate').value = travel.date;
+            document.getElementById('travelAmount').value = travel.amount;
+            document.getElementById('travelBills').value = travel.bills || '';
+            
+            const select = document.getElementById('travelProject');
+            select.innerHTML = '<option value="">Select Project</option>' + 
+                data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            select.value = travel.projectId;
+            
+            new bootstrap.Modal(document.getElementById('travelModal')).show();
+        }
+
+        function saveTravel() {
+            const id = document.getElementById('travelId').value;
+            const travel = {
+                id: id ? parseInt(id) : Date.now(),
+                employee: document.getElementById('travelEmployee').value,
+                projectId: parseInt(document.getElementById('travelProject').value),
+                date: document.getElementById('travelDate').value,
+                amount: parseFloat(document.getElementById('travelAmount').value),
+                bills: document.getElementById('travelBills').value,
+                status: 'Pending'
+            };
+
+            if (id) {
+                const index = data.travel.findIndex(t => t.id === parseInt(id));
+                data.travel[index] = travel;
+            } else {
+                data.travel.push(travel);
+            }
+
+            saveData();
+            renderTravel();
+            bootstrap.Modal.getInstance(document.getElementById('travelModal')).hide();
+        }
+
+        function processTravel(id) {
+            const travel = data.travel.find(t => t.id === id);
+            const project = data.projects.find(p => p.id === travel.projectId);
+            
+            data.paymentProcessing.push({
+                id: Date.now(),
+                type: 'Travel',
+                name: travel.employee,
+                projectId: travel.projectId,
+                amount: travel.amount,
+                orgBankId: project.bankId,
+                paymentRef: '',
+                paymentDate: '',
+                sourceId: id,
+                sourceType: 'travel'
+            });
+            
+            data.travel = data.travel.filter(t => t.id !== id);
+            saveData();
+            renderTravel();
+            alert('Moved to Payment Processing');
+        }
+
+        function deleteTravel(id) {
+            if (confirm('Are you sure you want to delete this travel entry?')) {
+                data.travel = data.travel.filter(t => t.id !== id);
+                saveData();
+                renderTravel();
+            }
+        }
+
+        // Purchase Functions
+        function renderPurchase() {
+            const tbody = document.getElementById('purchaseTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = data.purchase.map(purchase => {
+                const vendor = data.vendors.find(v => v.id === purchase.vendorId);
+                const project = data.projects.find(p => p.id === purchase.projectId);
+                return `
+                    <tr>
+                        <td>${vendor ? vendor.name : '-'}</td>
+                        <td>${project ? project.name : '-'}</td>
+                        <td>${purchase.poNo}</td>
+                        <td>₹${purchase.amount.toLocaleString()}</td>
+                        <td><span class="badge ${purchase.status === 'Pending' ? 'bg-warning' : 'bg-success'}">${purchase.status}</span></td>
+                        <td>
+                            ${purchase.status === 'Pending' ? `
+                                <button class="btn btn-sm btn-success" onclick="processPurchase(${purchase.id})">
+                                    <i class="fas fa-arrow-right"></i> Process
+                                </button>
+                                <button class="btn btn-sm btn-warning" onclick="editPurchase(${purchase.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-sm btn-danger" onclick="deletePurchase(${purchase.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function showAddPurchaseModal() {
+            document.getElementById('purchaseModalTitle').textContent = 'Add Purchase Order';
+            document.getElementById('purchaseId').value = '';
+            document.getElementById('purchasePONo').value = '';
+            document.getElementById('purchaseAmount').value = '';
+            
+            const vendorSelect = document.getElementById('purchaseVendor');
+            vendorSelect.innerHTML = '<option value="">Select Vendor</option>' + 
+                data.vendors.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+            
+            const projectSelect = document.getElementById('purchaseProject');
+            projectSelect.innerHTML = '<option value="">Select Project</option>' + 
+                data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            
+            new bootstrap.Modal(document.getElementById('purchaseModal')).show();
+        }
+
+        function editPurchase(id) {
+            const purchase = data.purchase.find(p => p.id === id);
+            document.getElementById('purchaseModalTitle').textContent = 'Edit Purchase Order';
+            document.getElementById('purchaseId').value = purchase.id;
+            document.getElementById('purchasePONo').value = purchase.poNo;
+            document.getElementById('purchaseAmount').value = purchase.amount;
+            
+            const vendorSelect = document.getElementById('purchaseVendor');
+            vendorSelect.innerHTML = '<option value="">Select Vendor</option>' + 
+                data.vendors.map(v => `<option value="${v.id}">${v.name}</option>`).join('');
+            vendorSelect.value = purchase.vendorId;
+            
+            const projectSelect = document.getElementById('purchaseProject');
+            projectSelect.innerHTML = '<option value="">Select Project</option>' + 
+                data.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            projectSelect.value = purchase.projectId;
+            
+            new bootstrap.Modal(document.getElementById('purchaseModal')).show();
+        }
+
+        function savePurchase() {
+            const id = document.getElementById('purchaseId').value;
+            const purchase = {
+                id: id ? parseInt(id) : Date.now(),
+                vendorId: parseInt(document.getElementById('purchaseVendor').value),
+                projectId: parseInt(document.getElementById('purchaseProject').value),
+                poNo: document.getElementById('purchasePONo').value,
+                amount: parseFloat(document.getElementById('purchaseAmount').value),
+                status: 'Pending'
+            };
+
+            if (id) {
+                const index = data.purchase.findIndex(p => p.id === parseInt(id));
+                data.purchase[index] = purchase;
+            } else {
+                data.purchase.push(purchase);
+            }
+
+            saveData();
+            renderPurchase();
+            bootstrap.Modal.getInstance(document.getElementById('purchaseModal')).hide();
+        }
+
+        function processPurchase(id) {
+            const purchase = data.purchase.find(p => p.id === id);
+            const vendor = data.vendors.find(v => v.id === purchase.vendorId);
+            const project = data.projects.find(p => p.id === purchase.projectId);
+            
+            data.paymentProcessing.push({
+                id: Date.now(),
+                type: 'Purchase Order',
+                name: vendor.name,
+                projectId: purchase.projectId,
+                amount: purchase.amount,
+                orgBankId: project.bankId,
+                paymentRef: '',
+                paymentDate: '',
+                sourceId: id,
+                sourceType: 'purchase'
+            });
+            
+            data.purchase = data.purchase.filter(p => p.id !== id);
+            saveData();
+            renderPurchase();
+            alert('Moved to Payment Processing');
+        }
+
+        function deletePurchase(id) {
+            if (confirm('Are you sure you want to delete this purchase order?')) {
+                data.purchase = data.purchase.filter(p => p.id !== id);
+                saveData();
+                renderPurchase();
+            }
+        }
+
+        // Payment Processing Functions
+        function renderPaymentProcessing() {
+            const tbody = document.getElementById('paymentTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = data.paymentProcessing.map((payment, index) => {
+                const project = data.projects.find(p => p.id === payment.projectId);
+                const bank = data.banks.find(b => b.id === payment.orgBankId);
+                return `
+                    <tr>
+                        <td><input type="checkbox" class="payment-checkbox" data-index="${index}"></td>
+                        <td><span class="badge bg-primary">${payment.type}</span></td>
+                        <td>${payment.name}</td>
+                        <td>${project ? project.name : '-'}</td>
+                        <td>₹${payment.amount.toLocaleString()}</td>
+                        <td>${bank ? bank.name : '-'}</td>
+                        <td><input type="text" class="form-control form-control-sm" id="ref_${index}" value="${payment.paymentRef}" onchange="updatePaymentRef(${index}, this.value)"></td>
+                        <td><input type="date" class="form-control form-control-sm" id="date_${index}" value="${payment.paymentDate}" onchange="updatePaymentDate(${index}, this.value)"></td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="removeFromPayment(${payment.id})">
+                                <i class="fas fa-undo"></i> Remove
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAllPayments').checked;
+            document.querySelectorAll('.payment-checkbox').forEach(cb => cb.checked = selectAll);
+        }
+
+        function updatePaymentRef(index, value) {
+            data.paymentProcessing[index].paymentRef = value;
+            saveData();
+        }
+
+        function updatePaymentDate(index, value) {
+            data.paymentProcessing[index].paymentDate = value;
+            saveData();
+        }
+
+        function dispatchPayments() {
+            const selected = [];
+            document.querySelectorAll('.payment-checkbox:checked').forEach(cb => {
+                const index = parseInt(cb.dataset.index);
+                selected.push(index);
+            });
+
+            if (selected.length === 0) {
+                alert('Please select at least one payment to dispatch');
+                return;
+            }
+
+            // Validate that all selected have ref and date
+            for (const index of selected) {
+                const payment = data.paymentProcessing[index];
+                if (!payment.paymentRef || !payment.paymentDate) {
+                    alert('Please fill Payment Ref and Payment Date for all selected payments');
+                    return;
+                }
+            }
+
+            // Move to bankwise payments
+            const batchId = Date.now();
+            selected.reverse().forEach(index => {
+                const payment = data.paymentProcessing[index];
+                data.bankwisePayments.push({
+                    ...payment,
+                    batchId: batchId,
+                    dispatchedAt: new Date().toISOString()
+                });
+                data.paymentProcessing.splice(index, 1);
+            });
+
+            saveData();
+            renderPaymentProcessing();
+            alert('Payments dispatched successfully!');
+        }
+
+        function removeFromPayment(id) {
+            if (confirm('Remove this payment from processing? It will be moved back to its source.')) {
+                const payment = data.paymentProcessing.find(p => p.id === id);
+                
+                // Move back to source
+                if (payment.sourceType === 'payroll') {
+                    const payroll = {
+                        id: payment.sourceId,
+                        employee: payment.name,
+                        projectId: payment.projectId,
+                        amount: payment.amount,
+                        month: new Date().toISOString().slice(0, 7),
+                        status: 'Pending'
+                    };
+                    data.payroll.push(payroll);
+                } else if (payment.sourceType === 'travel') {
+                    const travel = {
+                        id: payment.sourceId,
+                        employee: payment.name,
+                        projectId: payment.projectId,
+                        date: new Date().toISOString().slice(0, 10),
+                        amount: payment.amount,
+                        bills: '',
+                        status: 'Pending'
+                    };
+                    data.travel.push(travel);
+                } else if (payment.sourceType === 'purchase') {
+                    const vendor = data.vendors.find(v => v.name === payment.name);
+                    const purchase = {
+                        id: payment.sourceId,
+                        vendorId: vendor ? vendor.id : null,
+                        projectId: payment.projectId,
+                        poNo: 'PO-' + payment.sourceId,
+                        amount: payment.amount,
+                        status: 'Pending'
+                    };
+                    data.purchase.push(purchase);
+                }
+                
+                data.paymentProcessing = data.paymentProcessing.filter(p => p.id !== id);
+                saveData();
+                renderPaymentProcessing();
+            }
+        }
+
+        // Bankwise Payments Functions
+        function renderBankwisePayments() {
+            const container = document.getElementById('bankwiseContainer');
+            
+            // Group by bank
+            const grouped = {};
+            data.bankwisePayments.forEach(payment => {
+                const bankId = payment.orgBankId;
+                if (!grouped[bankId]) {
+                    grouped[bankId] = [];
+                }
+                grouped[bankId].push(payment);
+            });
+
+            if (Object.keys(grouped).length === 0) {
+                container.innerHTML = '<div class="alert alert-info">No payments dispatched yet.</div>';
+                return;
+            }
+
+            container.innerHTML = Object.keys(grouped).map(bankId => {
+                const bank = data.banks.find(b => b.id === parseInt(bankId));
+                const payments = grouped[bankId];
+                const total = payments.reduce((sum, p) => sum + p.amount, 0);
+
+                return `
+                    <div class="payment-group">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5><i class="fas fa-university"></i> ${bank ? bank.name : 'Unknown Bank'}</h5>
+                            <button class="btn btn-sm btn-info" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print
+                            </button>
+                        </div>
+                        <p><strong>Account No:</strong> ${bank ? bank.accountNo : '-'} | <strong>IFSC:</strong> ${bank ? bank.ifsc : '-'}</p>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Name</th>
+                                        <th>Project</th>
+                                        <th>Amount</th>
+                                        <th>Payment Ref</th>
+                                        <th>Payment Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${payments.map(p => {
+                                        const project = data.projects.find(pr => pr.id === p.projectId);
+                                        return `
+                                            <tr>
+                                                <td>${p.type}</td>
+                                                <td>${p.name}</td>
+                                                <td>${project ? project.name : '-'}</td>
+                                                <td>₹${p.amount.toLocaleString()}</td>
+                                                <td>${p.paymentRef}</td>
+                                                <td>${p.paymentDate}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-info">
+                                        <th colspan="3">Total</th>
+                                        <th>₹${total.toLocaleString()}</th>
+                                        <th colspan="2"></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Vendor Verification
+        function verifyVendor() {
+            const accountNo = document.getElementById('verifyAccountNo').value.trim();
+            if (!accountNo) {
+                alert('Please enter account number');
+                return;
+            }
+
+            const vendor = data.vendors.find(v => v.accountNo === accountNo);
+            if (vendor) {
+                document.getElementById('vName').textContent = vendor.name;
+                document.getElementById('vCategory').textContent = vendor.category;
+                document.getElementById('vBankName').textContent = vendor.bankName;
+                document.getElementById('vAccountNo').textContent = vendor.accountNo;
+                document.getElementById('vIFSC').textContent = vendor.ifsc;
+                document.getElementById('vPAN').textContent = vendor.pan;
+                document.getElementById('vGST').textContent = vendor.gst || '-';
+                document.getElementById('vendorDetailsCard').style.display = 'block';
+            } else {
+                alert('Vendor not found with this account number');
+                document.getElementById('vendorDetailsCard').style.display = 'none';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateDashboard();
+            renderBanks();
+        });
+    </script>
+</body>
+</html>        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <h3 id="totalProjects">0</h3>
+                                <p>Active Projects</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <h3 id="totalVendors">0</h3>
+                                <p>Registered Vendors</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <h3 id="pendingPayments">0</h3>
+                                <p>Pending Payments</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="stats-card">
+                                <h4>Recent Activity</h4>
+                                <p>Welcome to the Organization Payment Management System. Use the tabs above to manage banks, projects, vendors, and process payments efficiently.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Banks Tab -->
+                <div id="banks" class="tab-content" style="display:none;">
+                    <div class="action-bar">
+                        <h2>Organization Banks</h2>
+                        <button class="btn btn-primary" onclick="showAddBankModal()">
+                            <i class="fas fa-plus"></i> Add Bank
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Bank Name</th>
+                                    <th>Branch</th>
+                                    <th>Account No</th>
+                                    <th>IFSC</th>
+                                    <th>Remarks</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="banksTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Projects Tab -->
+                <div id="projects" class="tab-content" style="display:none;">
+                    <div class="action-bar">
+                        <h2>Projects</h2>
+                        <button class="btn btn-primary" onclick="showAddProjectModal()">
+                            <i class="fas fa-plus"></i> Add Project
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Project Name</th>
+                                    <th>Donor Name</th>
+                                    <th>Project Code</th>
+                                    <th>Mapped Bank</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Vendors Tab -->
+                <div id="vendors" class="tab-content" style="display:none;">
+                    <div class="action-bar">
+                        <h2>Vendors</h2>
+                        <button class="btn btn-primary" onclick="showAddVendorModal()">
+                            <i class="fas fa-plus"></i> Add Vendor
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vendor Name</th>
+                                    <th>Category</th>
+                                    <th>Bank Name</th>
+                                    <th>Account No</th>
+                                    <th>IFSC</th>
+                                    <th>PAN</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vendorsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payroll Tab -->
+                <div id="payroll" class="tab-content" style="display:none;">
+                    <div class="action-bar">
+                        <h2>Payroll</h2>
+                        <button class="btn btn-primary" onclick="showAddPayrollModal()">
+                            <i class="fas fa-plus"></i> Add Payroll
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Employee Name</th>
+                                    <th>Project</th>
+                                    <th>Salary Amount</th>
+                                    <th>Month</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payrollTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Travel Tab -->
+                <div id="travel" class="tab-content" style="display:none;">
+                    <div class="action-bar">
+                        <h2>Travel Expenses</h2>
+                        <button class="btn btn-primary" onclick="showAddTravelModal()">
+                            <i class="fas fa-plus"></i> Add Travel
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Employee Name</th>
+                                    <th>Project</th>
+                                    <th>Travel Date</th>
+                                    <th>Amount</th>
+                                    <th>Bills</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="travelTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Purchase Orders Tab -->
+                <div id="purchase" class="tab-content" style="display:none;">
+                    <div class="action-bar">
+                        <h2>Purchase Orders</h2>
+                        <button class="btn btn-primary" onclick="showAddPurchaseModal()">
+                            <i class="fas fa-plus"></i> Add Purchase Order
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Vendor Name</th>
+                                    <th>Project</th>
+                                    <th>PO Number</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchaseTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payment Processing Tab -->
+                <div id="payment" class="tab-content" style="display:none;">
+                    <div class="action-bar">
+                        <h2>Payment Processing</h2>
+                        <button class="btn btn-success" onclick="dispatchPayments()">
+                            <i class="fas fa-check"></i> Dispatch Selected Payments
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAllPayments" onchange="toggleSelectAll()"></th>
+                                    <th>Type</th>
+                                    <th>Name</th>
+                                    <th>Project</th>
+                                    <th>Amount</th>
+                                    <th>Org Bank</th>
+                                    <th>Payment Ref</th>
+                                    <th>Payment Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Bank-wise Payments Tab -->
+                <div id="bankwise" class="tab-content" style="display:none;">
+                    <div class="action-bar">
+                        <h2>Bank-wise Payment List</h2>
+                        <button class="btn btn-info" onclick="window.print()">
+                            <i class="fas fa-print"></i> Print All
+                        </button>
+                    </div>
+                    <div id="bankwiseContainer"></div>
+                </div>
+
+                <!-- Vendor Verification Tab -->
+                <div id="verify" class="tab-content" style="display:none;">
+                    <h2 class="mb-4">Vendor Verification</h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Search Vendor by Account Number</h5>
+                                    <div class="mb-3">
+                                        <label class="form-label">Bank Account Number</label>
+                                        <input type="text" class="form-control" id="verifyAccountNo" placeholder="Enter account number">
+                                    </div>
+                                    <button class="btn btn-primary" onclick="verifyVendor()">
+                                        <i class="fas fa-search"></i> Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div id="vendorDetailsCard" style="display:none;">
+                                <div class="vendor-card">
+                                    <h5 class="mb-3">Vendor Details</h5>
+                                    <div class="info-row">
+                                        <span class="info-label">Vendor Name:</span>
+                                        <span class="info-value" id="vName"></span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Category:</span>
+                                        <span class="info-value" id="vCategory"></span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Bank Name:</span>
+                                        <span class="info-value" id="vBankName"></span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Account No:</span>
+                                        <span class="info-value" id="vAccountNo"></span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">IFSC:</span>
+                                        <span class="info-value" id="vIFSC"></span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">PAN:</span>
+                                        <span class="info-value" id="vPAN"></span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">GST/Aadhaar:</span>
+                                        <span class="info-value" id="vGST"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Bank Modal -->
+    <div class="modal fade" id="bankModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bankModalTitle">Add Bank</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="bankId">
+                    <div class="mb-3">
+                        <label class="form-label">Bank Name</label>
+                        <input type="text" class="form-control" id="bankName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Branch</label>
+                        <input type="text" class="form-control" id="bankBranch" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Account Number</label>
+                        <input type="text" class="form-control" id="bankAccountNo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">IFSC Code</label>
+                        <input type="text" class="form-control" id="bankIFSC" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks (Optional)</label>
+                        <textarea class="form-control" id="bankRemarks"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveBank()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div class="modal fade" id="projectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="projectModalTitle">Add Project</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="projectId">
+                    <div class="mb-3">
+                        <label class="form-label">Project Name</label>
+                        <input type="text" class="form-control" id="projectName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Donor Name</label>
+                        <input type="text" class="form-control" id="projectDonor" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Project Code</label>
+                        <input type="text" class="form-control" id="projectCode" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProject()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Bank Modal -->
+    <div class="modal fade" id="mapBankModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Map Bank to Project</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="mapProjectId">
+                    <div class="mb-3">
+                        <label class="form-label">Select Organization Bank</label>
+                        <select class="form-select" id="mapBankSelect"></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveMapBank()">Map Bank</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendor Modal -->
+    <div class="modal fade" id="vendorModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="vendorModalTitle">Add Vendor</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="vendorId">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Vendor Name</label>
+                            <input type="text" class="form-control" id="vendorName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="vendorCategory">
+                                <option value="Consultant">Consultant</option>
+                                <option value="Farmer">Farmer</option>
+                                <option value="Business Entity">Business Entity</option>
+                                <option value="Supplier">Supplier</option>
+                                <option value="Service Provider">Service Provider</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Bank Name</label>
+                            <input type="text" class="form-control" id="vendorBankName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Account Number</label>
+                            <input type="text" class="form-control" id="vendorAccountNo" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">IFSC Code</label>
+                            <input type="text" class="form-control" id="vendorIFSC" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">PAN</label>
+                            <input type="text" class="form-control" id="vendorPAN" required>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">GST/Aadhaar</label>
+                            <input type="text" class="form-control" id="vendorGST">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveVendor()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payroll Modal -->
+    <div class="modal fade" id="payrollModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="payrollModalTitle">Add Payroll</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="payrollId">
+                    <div class="mb-3">
+                        <label class="form-label">Employee Name</label>
+                        <input type="text" class="form-control" id="payrollEmployee" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Project</label>
+                        <select class="form-select" id="payrollProject"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Salary Amount</label>
+                        <input type="number" class="form-control" id="payrollAmount" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Month</label>
+                        <input type="month" class="form-control" id="payrollMonth" required>
+                    </div>
+                </div>
+                
